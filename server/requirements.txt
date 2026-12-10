@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+influxdb-client
+psycopg2-binary  
+sqlalchemy       
+pandas
+paho-mqtt
+scikit-learn
+joblib
+requests

@@ -1,0 +1,102 @@
+version: '3.8'
+name: monitoring-diabete
+
+services:
+  # Le Broker MQTT 
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto_broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./server/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  # Base de données temporelle (Nos mesures)
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb 
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=password123
+      - DOCKER_INFLUXDB_INIT_ORG=epitech_org
+      - DOCKER_INFLUXDB_INIT_BUCKET=patient_metrics
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=mon-token-super-secret
+
+  # Base de données relationnelle (patients/users)
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: user_admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: monitoring_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./server/data/cleaned_diabete_data_1.csv:/docker-entrypoint-initdb.d/cleaned_diabete_data_1.csv
+      - ./server/data/diabetes_profiles_18.csv:/docker-entrypoint-initdb.d/diabetes_profiles.csv
+    
+  # IA Locale
+  ollama:
+    image: ollama/ollama
+    container_name: ollama_server
+    environment:
+      - OLLAMA_ORIGINS=*
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  # API FastAPI
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.api
+    container_name: monitoring_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - influxdb
+    environment:
+      - DATABASE_URL=postgresql://user_admin:password123@postgres:5432/monitoring_db
+      - INFLUXDB_URL=http://influxdb:8086
+      - INFLUXDB_TOKEN=mon-token-super-secret
+
+  # --- AJOUT DU FRONTEND REACT ---
+  frontend:
+    build:
+      context: ./frontend
+    container_name: monitoring_frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Évite d'écraser les modules du conteneur par ceux de Windows
+    depends_on:
+      - api
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+    restart: always
+
+  # Simulateur
+  simulator:
+    build: ./server 
+    container_name: simulator_service 
+    command: ["python", "simulateur.py"] 
+    depends_on:
+      - mosquitto
+    restart: always
+
+volumes:
+  influxdb_data:
+  postgres_data:
+  ollama_data:

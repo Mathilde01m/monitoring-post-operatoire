@@ -1,0 +1,499 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap');
+
+/* ==========================================
+   1. BASES & LAYOUT
+   ========================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-main: #0b1220;
+  --bg-soft: #111827;
+  --panel: #ffffff;
+  --panel-soft: #f8fafc;
+  --text-main: #0f172a;
+  --text-soft: #64748b;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+
+  --warning: #f59e0b;
+  --warning-soft: #fffbeb;
+
+  --danger: #ef4444;
+  --danger-soft: #fff1f2;
+
+  --critical: #7f1d1d;
+  --critical-soft: #fef2f2;
+
+  --shadow-card: 0 12px 30px rgba(15, 23, 42, 0.18);
+  --shadow-modal: 0 25px 60px rgba(2, 6, 23, 0.45);
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 25%),
+    radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 18%),
+    linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.dashboard-root {
+  padding: 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   2. HEADER & ACTION BAR (NOUVEAU)
+   ========================================== */
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  gap: 20px;
+}
+
+.logo-title {
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.logo-title span {
+  color: #60a5fa;
+}
+
+.live-status {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: #6ee7b7;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+.action-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+/* Couleurs des boutons d'action */
+.action-btn.active { background: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+.action-btn.validate { background: #10b981; }
+.action-btn.reset { background: #64748b; }
+
+/* ==========================================
+   3. GRILLE & CARTES
+   ========================================== */
+.patient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.p-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 28px;
+  padding: 24px;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    background 0.28s ease;
+  border: 2px solid transparent;
+  position: relative;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.p-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, #cbd5e1, #e2e8f0);
+}
+
+.p-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 36px rgba(15, 23, 42, 0.24);
+}
+
+/* --- NIVEAUX DE VIGILANCE ---
+   On garde les anciennes classes pour ne pas casser le JSX,
+   mais visuellement elles représentent des niveaux de surveillance. */
+
+.p-card.alert-warning {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: linear-gradient(180deg, #ffffff 0%, var(--warning-soft) 100%);
+}
+
+.p-card.alert-warning::before {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+.p-card.alert-critical {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(180deg, #ffffff 0%, var(--danger-soft) 100%);
+}
+
+.p-card.alert-critical::before {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+.p-card.alert-very-critical {
+  border-color: rgba(127, 29, 29, 0.7);
+  background: linear-gradient(180deg, #ffffff 0%, var(--critical-soft) 100%);
+  animation: soft-critical-pulse 1.6s infinite;
+}
+
+.p-card.alert-very-critical::before {
+  background: linear-gradient(90deg, #ef4444, #7f1d1d);
+}
+
+.status-label {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 6px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  color: white;
+  letter-spacing: 0.04em;
+}
+
+.alert-warning .status-label {
+  background: var(--warning);
+}
+
+.alert-critical .status-label {
+  background: var(--danger);
+}
+
+.alert-very-critical .status-label {
+  background: var(--critical);
+}
+
+/* --- ÉLÉMENTS INTERNES DES CARTES --- */
+.card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.p-id {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.status-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.green {
+  background: var(--success);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+}
+
+.status-dot.yellow {
+  background: var(--warning);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+}
+
+.status-dot.red {
+  background: var(--danger);
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
+}
+
+.status-dot.blink {
+  animation: dot-pulse 1.2s infinite;
+}
+
+.user-icon {
+  color: #cbd5e1;
+  margin: 16px 0 14px;
+}
+
+.glucose-section {
+  text-align: center;
+}
+
+.g-value {
+  font-size: 3.3rem;
+  font-weight: 900;
+  line-height: 1;
+  display: block;
+  color: var(--text-main);
+  letter-spacing: -0.04em;
+}
+
+.g-unit {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.p-info {
+  margin-top: 15px;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.no-data {
+  grid-column: 1 / -1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  padding: 26px;
+  border-radius: 22px;
+  text-align: center;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+
+/* ==========================================
+   4. ANIMATIONS
+   ========================================== */
+@keyframes soft-critical-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(127, 29, 29, 0.16);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(127, 29, 29, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(127, 29, 29, 0);
+  }
+}
+
+@keyframes dot-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flash-text { 50% { opacity: 0.3; } }
+
+/* ==========================================
+   6. MODALE
+   ========================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  padding: 24px;
+}
+
+.modal-box {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: var(--text-main);
+  width: min(900px, 100%);
+  padding: 36px;
+  border-radius: 32px;
+  position: relative;
+  box-shadow: var(--shadow-modal);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.close-btn {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.close-btn:hover {
+  color: var(--danger);
+  transform: scale(1.04);
+}
+
+.modal-header {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 18px;
+}
+
+.modal-header h2 {
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.modal-header p {
+  color: var(--text-soft);
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.stat-card {
+  display: flex;
+  gap: 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  padding: 18px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+  align-items: center;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.stat-card label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.stat-card p {
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.stat-card small {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.graph-column h4 {
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+
+.chart-container {
+  height: 250px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.additional-info {
+  margin-top: 18px;
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  padding: 16px 18px;
+  border-radius: 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #1e3a8a;
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  border-left: 5px solid var(--primary);
+}
+
+.additional-info b {
+  color: #1d4ed8;
+}
+
+.additional-info.loading {
+  opacity: 0.78;
+}
+
+.additional-info span {
+  display: inline-block;
+  margin-top: 6px;
+}
+
+/* ==========================================
+   6. RESPONSIVE
+   ========================================== */
+@media (max-width: 1024px) {
+  .dashboard-root {
+    padding: 28px;
+  }
+
+  .modal-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .main-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .patient-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .p-card {
+    border-radius: 24px;
+  }
+
+  .modal-box {
+    padding: 24px;
+    border-radius: 24px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .g-value {
+    font-size: 2.8rem;
+  }
+}
